@@ -1,4 +1,7 @@
 2026.12.27:
+* fixed: ._install/_install.postinstall.notepadpp.pythonscript_plugin.bat: accidental remove of entire `site-packages` directory because of incomplete path (unsafe `rmdir` command usage)
+
+2026.12.27:
 * changed: ._install/_install.postinstall.notepadpp.pythonscript_plugin.bat: improved diagnostic for a direct call
 
 2026.11.26:

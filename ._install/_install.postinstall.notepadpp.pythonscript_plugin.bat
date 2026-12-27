@@ -133,10 +133,10 @@ for %%i in (%PYTHON_SITE_PACKAGES_CLEANUP_DIR_LIST%) do (
 
   call "%%CONTOOLS_ROOT%%/std/encode/decode_glob_chars.bat"
 
-  set "PYTHON_SITE_PACKAGES_CLEANUP_DIR_PATH="
-  setlocal ENABLEDELAYEDEXPANSION & for /F "tokens=* delims="eol^= %%j in ("!__STRING__:$24=$!") do endlocal & for /D %%k in ("%DETECTED_NPP_PYTHONSCRIPT_PLUGIN_ROOT%\lib\site-packages\%%j") do if exist "%%~k\*" (
+  setlocal ENABLEDELAYEDEXPANSION & for /F "tokens=* delims="eol^= %%j in ("!__STRING__:$24=$!") do endlocal & for /D %%k in ("%DETECTED_NPP_PYTHONSCRIPT_PLUGIN_ROOT%\lib\site-packages\%%j") do (
+    set "PYTHON_SITE_PACKAGES_CLEANUP_DIR_PATH=%%~k"
     echo;    %%~nxk
-    rmdir /S /Q "%%~k"
+    call "%%CONTOOLS_ROOT%%/std/rmdir.bat" "%%PYTHON_SITE_PACKAGES_CLEANUP_DIR_PATH%%" /S /Q >nul
     set IS_PYTHON_SITE_PACKAGES_REMOVED=1
   )
 )
