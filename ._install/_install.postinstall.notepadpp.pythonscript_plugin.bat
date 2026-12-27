@@ -8,6 +8,28 @@ call "%%CONTOOLS_ROOT%%/std/declare_builtins.bat" %%0 %%* || exit /b
 
 rem Windows 7+
 
+set "DETECTED_" >nul 2>nul || (
+  echo;%?~%: error: `DETECTED_*` variables is not defined.
+  exit /b 255
+) >&2
+
+if defined SCRIPT_TEMP_CURRENT_DIR (
+  set "TEMP_DIR=%SCRIPT_TEMP_CURRENT_DIR%\%?~n0%.%RANDOM%-%RANDOM%"
+) else set "TEMP_DIR=%TEMP%\%?~n0%.%RANDOM%-%RANDOM%"
+
+mkdir "%TEMP_DIR%"
+pushd "%TEMP_DIR%" || exit /b 255
+
+call :MAIN %%*
+set LAST_ERROR=%ERRORLEVEL%
+
+popd
+
+if not defined SCRIPT_TEMP_CURRENT_DIR if defined TEMP_DIR rmdir /S /Q "%TEMP_DIR%"
+
+exit /b %LAST_ERROR%
+
+:MAIN
 if not %WINDOWS_MAJOR_VER% GTR 5 goto SKIP_NPP_PYTHONSCRIPT_PLUGIN_PYTHON_UPDATE_WIN7
 
 echo;Updating Notepad++ PythonScript plugin Python installation...
@@ -18,7 +40,7 @@ if not exist "%DETECTED_NPP_PYTHONSCRIPT_PLUGIN_ROOT%\*" (
   goto SKIP_NPP_PYTHONSCRIPT_PLUGIN_PYTHON_UPDATE
 ) >&2
 
-set "PYTHON_EXTRACT_TEMP_DIR=%SCRIPT_TEMP_CURRENT_DIR%/deploy/python"
+set "PYTHON_EXTRACT_TEMP_DIR=%TEMP_DIR%/deploy/python"
 
 call "%%CONTOOLS_BUILD_TOOLS_ROOT%%/mkdir.bat" "%%PYTHON_EXTRACT_TEMP_DIR%%"
 
@@ -121,7 +143,7 @@ for %%i in (%PYTHON_SITE_PACKAGES_CLEANUP_DIR_LIST%) do (
 
 if %IS_PYTHON_SITE_PACKAGES_REMOVED% NEQ 0 echo;
 
-set "PSUTIL_EXTRACT_TEMP_DIR=%SCRIPT_TEMP_CURRENT_DIR%/deploy/psutil"
+set "PSUTIL_EXTRACT_TEMP_DIR=%TEMP_DIR%/deploy/psutil"
 
 call "%%CONTOOLS_BUILD_TOOLS_ROOT%%/mkdir.bat" "%%PSUTIL_EXTRACT_TEMP_DIR%%"
 
@@ -180,7 +202,7 @@ if exist "%DETECTED_NPP_PYTHONSCRIPT_PLUGIN_ROOT%\lib\_ctypes.pyd" (
   goto SKIP_NPP_PYTHONSCRIPT_PLUGIN_PYTHON_DLL_CTYPES_EXISTED
 ) >&2
 
-set "CTYPES_EXTRACT_TEMP_DIR=%SCRIPT_TEMP_CURRENT_DIR%/deploy/ctypes"
+set "CTYPES_EXTRACT_TEMP_DIR=%TEMP_DIR%/deploy/ctypes"
 
 call "%%CONTOOLS_BUILD_TOOLS_ROOT%%/mkdir.bat" "%%CTYPES_EXTRACT_TEMP_DIR%%"
 
@@ -214,7 +236,7 @@ if exist "%DETECTED_NPP_PYTHONSCRIPT_PLUGIN_ROOT%\lib\site-packages\psutil\*" (
   goto SKIP_NPP_PYTHONSCRIPT_PLUGIN_PYTHON_LIB_PSUTIL_EXISTED
 ) >&2
 
-set "PSUTIL_EXTRACT_TEMP_DIR=%SCRIPT_TEMP_CURRENT_DIR%/deploy/psutil"
+set "PSUTIL_EXTRACT_TEMP_DIR=%TEMP_DIR%/deploy/psutil"
 
 call "%%CONTOOLS_BUILD_TOOLS_ROOT%%/mkdir.bat" "%%PSUTIL_EXTRACT_TEMP_DIR%%"
 
